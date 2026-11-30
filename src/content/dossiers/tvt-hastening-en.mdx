@@ -41,7 +41,3 @@ The simulation covers 500 m by 500 m with 5 base stations, 5 UAVs at 50 m and on
 <Plate lang="en" n="3" src="/figures/tvt-hastening/convergence.webp" width={844} height={671} alt="Convergence of different schemes under the VGG16 model" caption="Total latency over iterations with VGG16. The proposed scheme follows the no-satellite version for the first 25 iterations, then keeps falling once the satellite redistribution starts. Fig. 3 of the paper." />
 
 With both models, the proposed scheme has the lowest latency at every computing power, bandwidth and split point the paper tests. More UAVs or satellites help more as the number of devices grows. With 50 devices, going from 5 to 9 UAVs, or from 1 to 3 satellites, cuts latency by about 10%.
-
-## What is left
-
-The model has one satellite, assumes that UAVs and the satellite have enough energy, and leaves out the return of results, which are small. The paper names early exit and batching as future work.

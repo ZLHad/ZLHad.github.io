@@ -20,6 +20,8 @@ A convergence bound then says what the split costs. Cutting at a higher layer le
 
 <Eq tex="P=\ell Z^2+\tfrac{1}{n_k}(L-\ell)Z^2+\ell\sigma^2+\tfrac{1}{n_k}(L-\ell)\sigma^2+\tfrac{1}{n_k}\sum_{c}\Big(\sum_{n\in\mathcal N_k}a_{n,k}\big\|p^n(c)-p(c)\big\|\Big)" note="The first four terms grow with the split layer ℓ. The last grows with how far each UAV's devices are from the global class distribution, which association controls." />
 
+This is a letter, and the complete proof of the bound is in the companion preprint, [arXiv:2601.13817](https://arxiv.org/abs/2601.13817).
+
 ## The system
 
 Each round has four stages. The satellite first checks whether its service window covers the expected round latency, and migrates the model to an adjacent satellite if it does not. Devices then run their front layers and upload features over the air-to-ground link. UAVs finish the forward and backward passes, return the split-layer gradient, and aggregate after E local iterations. Finally the satellite aggregates the edge models and sends the global model back down.
@@ -63,7 +65,3 @@ Table I shows the trade-off the bound predicts. The higher split layer gives the
 />
 
 Less heterogeneity helps too. With 8 local classes per device instead of 4, latency falls from 13.78 s to 13.08 s and the objective from 5.83 to 5.66. Over 50 Monte Carlo runs, the optimal objective has a standard deviation of ±0.09.
-
-## What is left
-
-This is a letter, and the complete proof of the bound is in the companion preprint, [arXiv:2601.13817](https://arxiv.org/abs/2601.13817). The paper names its next steps, adjusting the split layer dynamically and aggregating over the air. It also lists the difficulties at high mobility: mismatched submodels, real-time complexity, deep fading and synchronization.
