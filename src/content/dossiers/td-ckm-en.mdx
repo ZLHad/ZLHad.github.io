@@ -1,0 +1,50 @@
+---
+paper: td-ckm
+lang: en
+headline: Maintain the channel map for the decisions that use it.
+dek: Channel knowledge goes stale within minutes, and extra measurements cost. TD-CKM picks measurements by how much each improves the association and offloading decisions that query the map, not by map error.
+---
+
+## What breaks
+
+In an LEO-assisted edge network, user association and computation offloading compare base stations with satellites, so they need the large-scale channel of every candidate link, such as its channel gain and average SNR, including links that are not serving the user. A channel knowledge map (CKM) stores this knowledge by location, so decisions can look it up instead of measuring each link.
+
+The knowledge goes stale within minutes. Temporary blockages, foliage, vehicles and rain change propagation, and satellite motion changes which sky directions the decisions query. Routine reports from connected users refresh part of the map for free. The rest needs extra measurements, which interrupt data transmission and cost terminal energy and signaling. A service region holds thousands of candidate links, and only a small fraction of them can be measured in each slot.
+
+Most existing methods are map-centric: they measure where error, uncertainty or age is worst. But a map error matters only when it changes a decision. If a nearby base station is far stronger than any visible satellite, even a large error on the satellite links will not change the association. When two candidates are close, a small error can flip it.
+
+<Plate lang="en" n="1" src="/figures/td-ckm/scenario.webp" width={1035} height={821} alt="An LEO-assisted edge network with a dynamic CKM" caption="The system: users in a ground cell choose between base stations and satellites. Satellites s1 and s2 in the same sky direction bin share one shadowing entry, so what one satellite leaves behind, the next can still use. Fig. 1 of the paper." />
+
+## The idea
+
+Maintain the map for the decisions. A measurement is worth the decision regret it is expected to remove, where regret is the expected utility lost by acting on the map instead of the true channel. To compute regret and its expected reduction before measuring, the map has to track its own uncertainty. The paper models the CKM as a Gaussian belief over environment residuals, indexed by geographic cell, base station and satellite sky direction, which ages between reports and updates by Kalman filtering.
+
+For two candidates, the value has a closed form:
+
+<Eq tex="R_e(\mathcal M)=\sigma\,\psi\!\left(\frac{|m|}{\sigma}\right),\qquad V_e(q)=\tilde\sigma_q\,\psi\!\left(\frac{|m|}{\tilde\sigma_q}\right),\qquad \psi(y)=\phi(y)-y\,[1-\Phi(y)]" note="m and σ are the mean and standard deviation of the two candidates' utility margin, and σ̃_q is the part of that uncertainty a measurement q removes. At a fixed σ̃_q, the value peaks at m = 0, when the two candidates are close. Rankings by map variance ignore m, so they measure in the wrong places." />
+
+## How it works
+
+The paper writes maintenance as minimizing long-run decision regret under a measurement budget. Solving that exactly would mean dynamic programming over a belief with O(N²) dimensions while choosing a batch from thousands of candidates. TD-CKM turns the budget into a price per measurement and values each candidate in two parts. For current decisions it uses closed forms: an expected upper envelope for association and a newsvendor form for offloading. For decisions in the next few slots, it uses the ephemeris to predict which sky directions will be queried, and propagates each candidate's effect by rank-one updates at O(N) cost. In each slot it adds measurements in order of value, updating the covariance virtually after each one, until the budget runs out or no remaining value exceeds the price. The price can adapt to actual use, which keeps the long-run budget on every sample path.
+
+<Plate lang="en" wide n="2" src="/figures/td-ckm/framework.webp" width={1968} height={811} alt="The TD-CKM framework" caption="TD-CKM step by step: after routine reports update the map, it values current and upcoming decisions, selects a batch of extra measurements in order of value, updates the map with the readings, then executes the decisions. Fig. 2 of the paper." />
+
+## How long knowledge lasts
+
+The paper calls the usable lifetime of knowledge its decision coherence time: how long the knowledge can age before the regret reaches a tolerance.
+
+<Eq tex="T_\theta=\frac{T}{2}\ln\frac{\sigma_\infty^2-\sigma_0^2}{\sigma_\infty^2-\sigma_{\bar R}^2}" note="T is the large-scale coherence time, σ₀ the uncertainty right after a report, and σ_R̄ the uncertainty at which regret just reaches the tolerance. A larger decision margin |m| or a larger tolerance makes T_θ longer." />
+
+So links that change at the same rate can stay usable for very different times. In the simulation, three neighboring cells share a large-scale coherence time of 178 s, yet their decision coherence times are 68 s, infinite and 5 s. Across association re-evaluation slots, 53% of active cells have a decision coherence time under 20 s and 17% never expire, and TD-CKM takes about 16 times as many extra measurements per cell in the former as in the latter.
+
+<Plate lang="en" n="3" src="/figures/td-ckm/lifetime.webp" width={1046} height={575} alt="Knowledge lifetime in three neighboring cells" caption="Left: the decision coherence time of each cell in the simulated district. Right: expected regret against the age of knowledge in cells A, B and C, with the tolerance dashed. Fig. 6 of the paper." />
+
+## Results
+
+The evaluation is a simulation of a 3 km × 3 km urban district in 900 cells of 100 m, with 89 macro and 64 micro base stations, a Walker-delta LEO shell at 550 km and about 2,600 dual-mode terminals. The paper reports that TD-CKM has the lowest regret at every tested budget and matches the strongest baseline's regret with 30% to 40% fewer extra measurements. At a budget of 150, map-centric baselines cut the map's RMSE by 0.25 to 0.31 dB but regret by less than 4%, while TD-CKM cuts RMSE by only 0.06 dB and regret by 36%. Its measurements also go where the decisions are: the dense urban core holds 39% of decisions and receives 30% of TD-CKM's measurements, against 9% under max-variance selection.
+
+<Plate lang="en" wide n="4" src="/figures/td-ckm/budget.webp" width={1966} height={529} alt="Performance against the measurement budget" caption="Against the budget B: (a) weighted regret, (b) association rate loss, (c) offloading excess delay and (d) map RMSE. Fig. 4 of the paper." />
+
+## What is left
+
+TD-CKM takes the map's statistics, such as coherence times, decorrelation distances and residual spreads, as fitted offline. When they are mismatched, its regret rises 9% to 28% over the matched case but stays 4.7% to 9.3% below the strongest baseline. The standardized innovations of routine reports also reveal the mismatch: their mean square is 1.00 when matched and moves to between 0.74 and 2.13 when not. The paper's next step is to re-estimate the statistics online from these innovations.

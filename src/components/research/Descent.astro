@@ -8,6 +8,7 @@ import TwoWaits from '~/components/research/art/TwoWaits.astro';
 import TwoLoops from '~/components/research/art/TwoLoops.astro';
 import GetThereFirst from '~/components/research/art/GetThereFirst.astro';
 import SplitTraining from '~/components/research/art/SplitTraining.astro';
+import WorthMeasuring from '~/components/research/art/WorthMeasuring.astro';
 import { paperHref, type Lang } from '~/lib/i18n';
 import { allPapers, altitudeRange, isFirstAuthor, titleOf, type Paper } from '~/lib/papers';
 import { profile } from '~/data/profile';
@@ -29,7 +30,8 @@ const copy = zh
       background: '复杂环境与应急现场缺少地面网络，低轨卫星星座互联网正与大模型服务融合。',
       qs: [
         ['space', '算得快', '在 UAV 还是 LEO 上推理？Token 压缩多少又快又好？'],
-        ['control', 'Agentic 大脑', '把语义意图变成数值控制，并且闭环运行。'],
+        ['control', '管得住', '把语义意图变成数值控制，并且闭环运行。'],
+        ['link', '看得清', '哪些信道知识值得花代价去维护？'],
         ['air', '分得准', '异构突发任务交给终端、无人机还是卫星？'],
         ['ground', '训得出', '终端算力弱、数据分散，模型如何协同训练与更新？'],
       ],
@@ -43,7 +45,8 @@ const copy = zh
       background: 'Harsh environments and emergency sites lack terrestrial networks, and LEO satellite Internet is converging with large-model services.',
       qs: [
         ['space', 'Infer fast', 'Infer on the UAV or the LEO satellite? How much token compression is fast yet good?'],
-        ['control', 'Agentic brain', 'Turn semantic intent into numerical control, in a closed loop.'],
+        ['control', 'Close the loop', 'Turn semantic intent into numerical control, and learn from what happens.'],
+        ['link', 'See clearly', 'Which channel knowledge is worth the cost of keeping fresh?'],
         ['air', 'Offload accurately', 'Send bursty, heterogeneous tasks to the device, the UAV or the satellite?'],
         ['ground', 'Train efficiently', 'Weak devices, scattered data: how to co-train models?'],
       ],
@@ -73,8 +76,8 @@ const stops = [
     alt: 100,
     still: '/media/sky-control.webp',
     name: zh ? '控制面' : 'Control',
-    eyebrow: zh ? '控制面 · Agentic AI' : 'Control plane · Agentic AI',
-    h: zh ? 'Agentic 大脑' : 'Agentic brain',
+    eyebrow: zh ? '控制面 · Agentic 大脑' : 'Control plane · Agentic brain',
+    h: zh ? '管得住' : 'Close the loop',
     tension: zh ? '业务意图是语义的，网络控制是数值的。' : 'Service intent is semantic. Network control is numerical.',
     p: zh
       ? '语义资源感知智能体汇聚链路、负载与能量状态，意图驱动编排智能体把业务需求转化为工具调用和资源决策，反馈学习智能体依据执行结果更新知识与策略，三者构成 MAPE-K 闭环。'
@@ -82,6 +85,21 @@ const stops = [
     trade: zh ? '多时间尺度分离：大模型慢尺度规划，强化学习快尺度调度' : 'Multi-timescale separation: LLMs plan at the slow timescale, RL schedules at the fast timescale',
     Art: TwoLoops,
     ...at('control'),
+  },
+  {
+    id: 'link',
+    alt: 40,
+    still: '/media/sky-air.webp',
+    name: zh ? '链路' : 'Links',
+    eyebrow: zh ? '星地链路 · 信道知识地图' : 'Space-ground links · Channel knowledge map',
+    h: zh ? '看得清' : 'See clearly',
+    tension: zh ? '信道知识几分钟就会过时，补测要付代价，而地图更准不等于决策更好。' : 'Channel knowledge goes stale within minutes and extra measurements cost, yet a more accurate map does not mean better decisions.',
+    p: zh
+      ? '接入关联和计算卸载要查询信道知识地图（CKM），拿到每条候选链路的大尺度信道知识。地图被建模为按地理格、基站和卫星天空方向索引的高斯信念，两次上报之间会老化，靠卡尔曼滤波更新。每次补测按它能让下游决策的遗憾降低多少来估值，在预算内按价值挑选；遮挡知识按天空方向存储，下一颗经过同一方向的卫星还能接着用。'
+      : 'User association and computation offloading query a channel knowledge map (CKM) for the large-scale channel knowledge of every candidate link. The map is a Gaussian belief indexed by geographic cell, base station and satellite sky direction; it ages between reports and updates by Kalman filtering. Each extra measurement is valued by how much it lowers the regret of the decisions that query the map, and measurements are taken in order of value within a budget. Shadowing is stored by sky direction, so the next satellite through the same direction can use it too.',
+    trade: zh ? '权衡 · 补测预算：以测量开销换决策遗憾' : 'Trade-off · measurement budget: measurement overhead for decision regret',
+    Art: WorthMeasuring,
+    ...at('link'),
   },
   {
     id: 'air',
@@ -135,7 +153,7 @@ const rail = [{ id: 'orbit', name: zh ? '轨道' : 'Orbit' }, ...stops.map((s) =
       <p class="eyebrow mark"><span class="tick" aria-hidden="true"></span>{copy.eyebrow}</p>
       <h1 class="page-title lede">{profile.thesis[lang][0]}</h1>
       <p class="lede-p">{copy.background} {profile.question[lang]}</p>
-      <ol class="qs">
+      <ol class="qs" style={`--n:${copy.qs.length}`}>
         {copy.qs.map(([id, q, d]) => (
           <li><a href={`#${id}`}><h2 class="q">{q}</h2><p>{d}</p></a></li>
         ))}
@@ -235,7 +253,7 @@ const rail = [{ id: 'orbit', name: zh ? '轨道' : 'Orbit' }, ...stops.map((s) =
   .tick { display: block; flex: none; width: 18px; height: 1px; background: currentColor; }
   .lede { margin-top: 14px; max-width: 18em; font-size: clamp(2.125rem, 1.3rem + 2.9vw, 3.875rem); line-height: 1.07; text-wrap: balance; }
   .lede-p { margin-top: 18px; max-width: 72ch; color: var(--fg-2); text-wrap: pretty; }
-  .qs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); margin-top: clamp(22px, 4.5vh, 48px); padding-right: 130px; }
+  .qs { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); margin-top: clamp(22px, 4.5vh, 48px); padding-right: 130px; }
   .qs a { display: block; height: 100%; padding-top: 12px; color: inherit; text-decoration: none; box-shadow: 0 -1px 0 var(--line-3); transition: box-shadow var(--d-2); }
   .qs a:hover { box-shadow: 0 -1px 0 var(--signal); }
   .q { font-size: var(--t-title); font-weight: 500; line-height: 1.25; letter-spacing: -0.014em; }
@@ -288,7 +306,7 @@ const rail = [{ id: 'orbit', name: zh ? '轨道' : 'Orbit' }, ...stops.map((s) =
   @media (max-width: 1239px) {
     .rail span { display: none; }
     .art { padding-right: 44px; }
-    .qs { padding-right: 44px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qs { padding-right: 44px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 899px) {
     .scrim { background: rgba(7, 9, 13, 0.62); }

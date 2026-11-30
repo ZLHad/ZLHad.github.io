@@ -1,0 +1,238 @@
+---
+// The research as one service path: an intelligent request enters the network, which has to
+// see its links, place the task, run the inference and keep the loop closed. Under the steps
+// sit what each one works on, the resources it touches and the three ideas that run through
+// all four; training and the theory book sit beside the path. Every paper is placed by its
+// `mechanism`, first-author work first.
+import Icon from '~/components/chrome/Icon.astro';
+import { href, paperHref, pick, ui, type Lang } from '~/lib/i18n';
+import { mechanisms, pathKeys } from '~/data/mechanisms';
+import { allPapers, isFirstAuthor, titleOf } from '~/lib/papers';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = ui(lang);
+const zh = lang === 'zh';
+const papers = await allPapers();
+const by = (m: string) => {
+  const list = papers.filter((p) => p.data.mechanism === m);
+  return [...list.filter(isFirstAuthor), ...list.filter((p) => !isFirstAuthor(p))];
+};
+const tierKeys = ['space', 'air', 'ground'] as const;
+const insight: Record<string, { en: string; zh: string }> = {
+  sense: { zh: '决策相干时间：知识能用多久，取决于它支撑的决策。', en: 'Decision coherence time: how long knowledge stays usable depends on the decision it serves.' },
+  offload: { zh: '预测步长：看得越远，信息越多，误差也越大。', en: 'Prediction horizon: looking further ahead brings more information, and more error.' },
+  infer: { zh: 'Token 压缩：以生成质量换时延。', en: 'Token compression: generation quality traded for latency.' },
+  control: { zh: '时间尺度分离：大模型慢尺度规划，强化学习快尺度调度。', en: 'Timescale separation: LLMs plan slowly, RL schedules fast.' },
+};
+const steps = pathKeys.map((k) => {
+  const m = mechanisms.find((x) => x.key === k)!;
+  return { key: k, name: pick(m.name, lang), q: pick(m.q, lang), insight: pick(insight[k], lang), papers: by(k) };
+});
+const train = mechanisms.find((x) => x.key === 'train')!;
+const t = zh
+  ? {
+      rows: { path: '服务流程', grain: '业务粒度', res: '涉及资源', methods: '贯穿四步', also: '合作方向', found: '地基' },
+      request: '智能业务请求',
+      result: '推理结果送达',
+      feedback: '闭环反馈：执行的结果回到网络对链路的认知',
+      key: '关键结论',
+      grains: ['链路', '计算任务', 'Token', '业务意图'],
+      res: ['通信', '通信 + 计算', '通信 + 计算 + 模型', '通信 + 计算 + 控制'],
+      methods: [
+        ['业务驱动的优化目标', '优化的是时延、体验这类业务指标，而不是速率、误码这类比特指标。'],
+        ['预测驱动的前瞻决策', '卫星轨道是确定的，业务有统计规律，能提前算出来的就提前算，把被动响应变成提前动手。'],
+        ['多时间尺度分层', '每个决策放在与它所依赖信息的变化速度相匹配的那一层。'],
+      ],
+      found: '开放电子书《理论地基·四部曲》：环境 → 信道 → 任务 → 网络 → 群体。',
+      book: '去看这本书',
+      legend: '论文前的三条短线依次代表天、空、地，点亮的是它系统模型里包含的网络层。',
+    }
+  : {
+      rows: { path: 'Service path', grain: 'Unit of work', res: 'Resources', methods: 'Across all four', also: 'Also', found: 'Foundations' },
+      request: 'A service request',
+      result: 'The result, delivered',
+      feedback: 'Closed-loop feedback: what happens flows back into what the network knows about its links',
+      key: 'Key result',
+      grains: ['Link', 'Task', 'Token', 'Intent'],
+      res: ['Communication', '+ computing', '+ models', '+ control'],
+      methods: [
+        ['Service-level objectives', 'Optimize delay and experience, the measures a service cares about, rather than rate or bit errors.'],
+        ['Prediction-driven foresight', 'Orbits are deterministic and services have patterns, so whatever can be computed ahead is computed ahead.'],
+        ['Multi-timescale layering', 'Each decision sits on the layer that matches how fast the information it depends on changes.'],
+      ],
+      found: 'An open book, Theory Foundations: environment → channel → task → network → swarm.',
+      book: 'See the book',
+      legend: 'The three bars before a paper stand for space, air and ground. The lit ones are the tiers in its system model.',
+    };
+---
+<div class="journey" data-reveal>
+  <div class="layer path">
+    <p class="eyebrow row-label">{t.rows.path}</p>
+    <div class="path-body">
+      <p class="ends"><span>{t.request}</span><i aria-hidden="true"></i><span>{t.result}</span></p>
+      <ol class="steps">
+        {steps.map((st, i) => (
+          <li class:list={['step', st.key]}>
+            <p class="n num">{String(i + 1).padStart(2, '0')}</p>
+            <p class="big">{st.name}<span class="count num">{st.papers.length}</span></p>
+            <p class="desc">{st.q}</p>
+            <p class="insight"><span class="eyebrow">{t.key}</span>{st.insight}</p>
+            <ul class="chips">
+              {st.papers.map((p) => (
+                <li>
+                  <a href={paperHref(lang, p.id)} data-open-paper={p.id} class:list={['pchip', { first: isFirstAuthor(p) }]} data-tip-head={`${p.data.venueShort} ${p.data.year}`} data-tip={titleOf(p, lang)}>
+                    <span class="tiers" aria-label={p.data.tiers.map((x) => s.tiers[x]).join(', ')}>
+                      {tierKeys.map((x) => <i class:list={[{ on: p.data.tiers.includes(x) }]}></i>)}
+                    </span>
+                    <span>{p.data.venueShort} {p.data.year}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+      <p class="feedback"><i aria-hidden="true"></i><span>{t.feedback}</span></p>
+    </div>
+  </div>
+
+  <div class="layer thin">
+    <p class="eyebrow row-label">{t.rows.grain}</p>
+    <ol class="strip flow">{t.grains.map((g) => <li>{g}</li>)}</ol>
+  </div>
+  <div class="layer thin">
+    <p class="eyebrow row-label">{t.rows.res}</p>
+    <ol class="strip flow">{t.res.map((r) => <li>{r}</li>)}</ol>
+  </div>
+
+  <div class="layer">
+    <p class="eyebrow row-label">{t.rows.methods}</p>
+    <ul class="methods">
+      {t.methods.map(([name, text]) => (
+        <li><p class="m-name">{name}</p><p class="desc">{text}</p></li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="layer thin">
+    <p class="eyebrow row-label">{t.rows.also}</p>
+    <div class="also">
+      <p><span class="also-name">{pick(train.name, lang)}</span><span class="desc">{pick(train.q, lang)}</span></p>
+      <ul class="chips row">
+        {by('train').map((p) => (
+          <li>
+            <a href={paperHref(lang, p.id)} data-open-paper={p.id} class:list={['pchip', { first: isFirstAuthor(p) }]} data-tip-head={`${p.data.venueShort} ${p.data.year}`} data-tip={titleOf(p, lang)}>
+              <span class="tiers" aria-label={p.data.tiers.map((x) => s.tiers[x]).join(', ')}>
+                {tierKeys.map((x) => <i class:list={[{ on: p.data.tiers.includes(x) }]}></i>)}
+              </span>
+              <span>{p.data.venueShort} {p.data.year}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="layer thin warm">
+    <p class="eyebrow row-label">{t.rows.found}</p>
+    <div class="found">
+      <p>{t.found}</p>
+      <a class="link-more" href={href(lang, '/projects/#wireless-theory-tutorials')}>{t.book}<Icon name="next" /></a>
+    </div>
+  </div>
+</div>
+<p class="label legend">{t.legend}</p>
+
+<style>
+  .journey { display: grid; gap: 8px; }
+  .layer {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 0 18px;
+    padding: 16px 20px;
+    border-radius: var(--r-3);
+    background: linear-gradient(180deg, rgba(190, 205, 225, 0.04), rgba(190, 205, 225, 0.012));
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .layer.thin { padding-block: 11px; align-items: center; }
+  .warm { background: linear-gradient(90deg, rgba(180, 110, 60, 0.12), rgba(180, 110, 60, 0.015) 62%); }
+  .row-label { padding-top: 3px; }
+  .thin .row-label { padding-top: 0; }
+
+  /* The four steps share one grid with the strips below, so each column lines up. */
+  .steps, .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; }
+  .path-body { min-width: 0; }
+
+  /* The request goes in at the left and the result comes out at the right. */
+  .ends { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: var(--t-label); color: var(--fg-3); }
+  .ends i { position: relative; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-3), var(--fg-3)); }
+  .ends i::after { content: ''; position: absolute; right: 0; top: -3.5px; width: 7px; height: 7px; border-top: 1px solid var(--fg-3); border-right: 1px solid var(--fg-3); transform: rotate(45deg); }
+
+  .step { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 14px 16px 14px; border-radius: var(--r-2); background: rgba(190, 205, 225, 0.03); box-shadow: inset 0 0 0 1px var(--line); }
+  .step + .step::before { content: ''; position: absolute; top: 34px; left: -24px; width: 15px; height: 1px; background: var(--fg-3); }
+  .step + .step::after { content: ''; position: absolute; top: 30.5px; left: -12px; width: 7px; height: 7px; border-top: 1px solid var(--fg-3); border-right: 1px solid var(--fg-3); transform: rotate(45deg); }
+  .step.control { background: linear-gradient(180deg, var(--signal-wash), rgba(255, 122, 61, 0.015)); box-shadow: inset 0 0 0 1px rgba(255, 122, 61, 0.3); }
+  .n { font-size: var(--t-label); color: var(--signal-2); }
+  .big { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; font-size: var(--t-title); font-weight: 500; line-height: 1.2; letter-spacing: -0.016em; }
+  .count { font-size: var(--t-label); font-weight: 400; letter-spacing: -0.02em; color: var(--fg-3); }
+  .desc { margin-top: 4px; font-size: var(--t-small); line-height: 1.45; color: var(--fg-2); text-wrap: pretty; }
+  .insight { margin-top: 10px; padding-top: 10px; font-size: var(--t-small); line-height: 1.45; color: var(--fg); box-shadow: 0 -1px 0 var(--line-2); text-wrap: pretty; }
+  .insight .eyebrow { display: block; margin-bottom: 2px; }
+
+  .chips { display: flex; flex-direction: column; gap: 1px; margin: 10px -8px 0; }
+  .chips.row { flex-direction: row; flex-wrap: wrap; gap: 4px 6px; margin: 0; }
+  .pchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 8px;
+    font-family: var(--f-mono);
+    font-size: var(--t-label);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    color: var(--fg-2);
+    border-radius: 6px;
+    transition: background var(--d-1), color var(--d-1);
+  }
+  .pchip.first { color: var(--signal-2); }
+  .pchip:hover { color: var(--fg); background: rgba(190, 205, 225, 0.1); }
+  .tiers { display: inline-flex; flex-direction: column; gap: 1.5px; flex: none; }
+  .tiers i { display: block; width: 12px; height: 2.5px; border-radius: 1px; background: var(--line); }
+  .tiers i.on { background: currentColor; }
+
+  /* The loop closes: what is executed flows back to the first step. */
+  .feedback { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: var(--t-label); line-height: 1.4; color: var(--signal-2); }
+  .feedback i { position: relative; flex: none; width: 46px; height: 1px; border-top: 1px dashed var(--signal); }
+  .feedback i::before { content: ''; position: absolute; left: 0; top: -4.5px; width: 7px; height: 7px; border-left: 1px solid var(--signal); border-bottom: 1px solid var(--signal); transform: rotate(45deg); }
+
+  .strip { font-size: var(--t-small); font-weight: 500; color: var(--fg-2); }
+  .strip li { position: relative; padding: 2px 0; text-align: center; }
+  .strip li + li::before { content: '→'; position: absolute; left: -21px; color: var(--fg-3); font-weight: 400; }
+
+  .methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+  .methods li { padding-left: 14px; box-shadow: -1px 0 0 var(--line); }
+  .m-name { font-size: var(--t-text); font-weight: 500; line-height: 1.35; }
+
+  .also { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+  .also p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .also-name { font-size: var(--t-text); font-weight: 500; }
+  .also .desc { margin-top: 0; }
+  .found { display: flex; justify-content: space-between; gap: 16px; align-items: center; font-size: var(--t-small); color: var(--fg-2); }
+  .legend { margin-top: 12px; }
+
+  @media (max-width: 1099px) {
+    .methods { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
+  @media (max-width: 899px) {
+    .layer { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ends { display: none; }
+    .steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .step + .step::before { top: -17px; left: 30px; width: 1px; height: 12px; }
+    .step + .step::after { top: -12px; left: 26.5px; transform: rotate(135deg); }
+    .strip { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .strip li { text-align: left; }
+    .strip li + li::before { position: static; margin-right: 10px; }
+    .found { flex-direction: column; align-items: flex-start; }
+  }
+</style>

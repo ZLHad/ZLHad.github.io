@@ -8,6 +8,8 @@ import { mechanismKeys } from './data/mechanisms';
 
 const text = z.object({ en: z.string(), zh: z.string() });
 const tier = z.enum(['space', 'air', 'ground']);
+// The stops of the research page's descent, top to bottom. `link` is the space-ground link itself.
+const stratum = z.enum(['space', 'control', 'link', 'air', 'ground']);
 
 const papers = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/papers' }),
@@ -30,7 +32,7 @@ const papers = defineCollection({
     url: z.url().optional(),
     arxiv: z.string().optional(),
     tiers: z.array(tier), // tiers in the paper's system model
-    stratum: z.enum(['space', 'control', 'air', 'ground']), // the altitude it acts at; sets the band on its page
+    stratum, // the altitude it acts at; sets the band on its page
     mechanism: z.enum(mechanismKeys),
     altitudes: z.string().optional(), // only values the paper itself states
     summary: text,
@@ -62,7 +64,7 @@ const dossiers = defineCollection({
     lang: z.enum(['en', 'zh']),
     headline: z.string(),
     dek: z.string(),
-    look: z.enum(['space', 'control', 'air', 'ground']).optional(), // defaults to the paper's stratum
+    look: stratum.optional(), // defaults to the paper's stratum
   }),
 });
 

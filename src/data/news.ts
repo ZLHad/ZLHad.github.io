@@ -1,6 +1,12 @@
 // Short dated items for the home page, newest first. Keep to what is verifiable.
 export const news = [
   {
+    date: '2026.11',
+    en: 'Task-driven channel knowledge map paper posted on arXiv.',
+    zh: '任务驱动的信道知识地图维护论文发布在 arXiv。',
+    paper: 'td-ckm',
+  },
+  {
     date: '2026.10',
     en: 'Token-aware QoE paper online in IEEE TMC.',
     zh: 'Token 感知 QoE 论文在 IEEE TMC 上线。',

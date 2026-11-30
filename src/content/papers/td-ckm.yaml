@@ -1,0 +1,56 @@
+title: Task-Driven Maintenance of Dynamic Channel Knowledge Maps in LEO-Assisted Edge Networks
+authors: [Linghao Zhang, Zixiang Ren, Haitao Zhao, Bo Xu, Rui Zhang]
+venue: arXiv preprint
+venueZh: arXiv 预印本
+venueShort: arXiv
+kind: preprint
+status: preprint
+date: 2026-11-27
+year: 2026
+arxiv: "2611.37525"
+url: https://arxiv.org/abs/2611.37525
+tiers: [space, ground]
+stratum: link
+mechanism: sense
+altitudes: LEO 550 km
+summary:
+  en: Keeps a dynamic channel knowledge map up to date by how much each extra measurement improves the association and offloading decisions that query it, not by map error.
+  zh: 按每次额外测量能让接入关联与计算卸载决策改善多少，而不是按地图误差，来维护动态信道知识地图。
+links:
+  pdf: https://arxiv.org/pdf/2611.37525v1
+dossier: true
+abstract:
+  en: "In low Earth orbit (LEO) satellite-assisted edge networks, network-level decisions such as user association and computation offloading query a channel knowledge map (CKM) for large-scale channel knowledge. Yet this knowledge ages within minutes, and refreshing it beyond the routine reports of connected users requires costly extra measurements. Most existing methods maintain a CKM by its error, uncertainty, or age, whereas a map error matters only when it alters a decision. We therefore propose to maintain the CKM by how much each measurement improves the decisions that query it. Specifically, we model the CKM as a Gaussian belief over environment residuals indexed by geographic cell, base station, and satellite sky direction, which ages between reports and updates via Kalman filtering. Because both the decision regret and its expected reduction from a prospective measurement can be evaluated prior to measurement, we formulate CKM maintenance as minimizing the long-run decision regret subject to a measurement budget. To solve this problem, we develop task-driven CKM maintenance (TD-CKM), an efficient algorithm that evaluates the expected regret reduction in closed form across current and upcoming decisions, along with an adaptive Lagrangian pricing mechanism that satisfies the long-run budget on every sample path. City-scale simulations demonstrate that TD-CKM matches the regret of the strongest baseline using 30% to 40% fewer extra measurements. Compared with relying on routine reports alone, map-centric policies achieve a larger reduction in map error than TD-CKM, yet reduce decision regret by less than 4%, compared with 36% under TD-CKM."
+firstPage: true
+figures:
+  - file: scenario.webp
+    width: 1035
+    height: 821
+    caption:
+      en: "An LEO-assisted edge network with a dynamic CKM. Satellites in one sky direction bin share a shadowing entry (Fig. 1)."
+      zh: "带动态 CKM 的低轨辅助边缘网络。处在同一天空方向格里的卫星，共用一条遮挡记录（图 1）。"
+  - file: framework.webp
+    width: 1968
+    height: 811
+    caption:
+      en: "The TD-CKM framework (Fig. 2)."
+      zh: "TD-CKM 框架（图 2）。"
+  - file: city.webp
+    width: 1046
+    height: 628
+    caption:
+      en: "The simulated district, shaded by how many extra measurements TD-CKM takes in each cell (Fig. 3)."
+      zh: "仿真城区，按 TD-CKM 在每个格子里的补测次数着色（图 3）。"
+  - file: budget.webp
+    width: 1966
+    height: 529
+    caption:
+      en: "Performance against the measurement budget (Fig. 4)."
+      zh: "性能随补测预算的变化（图 4）。"
+  - file: lifetime.webp
+    width: 1046
+    height: 575
+    caption:
+      en: "Knowledge lifetime in three neighboring cells (Fig. 6)."
+      zh: "相邻三个格子的知识有效期（图 6）。"
+selected: 3

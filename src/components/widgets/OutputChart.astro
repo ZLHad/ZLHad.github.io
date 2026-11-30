@@ -14,7 +14,7 @@ const sorted = (list: Paper[]) => [...list].sort((a, b) => rank(a) - rank(b));
 const cls = (p: Paper) => (p.data.status === 'preprint' ? 'pre' : isFirstAuthor(p) ? 'first' : 'co');
 
 const yearsDesc = [...new Set(papers.map((p) => p.data.date.getUTCFullYear()))].sort((a, b) => b - a);
-const mechs = [['control', zh ? 'Agentic 大脑' : 'Agentic brain'], ...mechanisms.map((m) => [m.key, pick(m.name, lang)])];
+const mechs = mechanisms.map((m) => [m.key, pick(m.name, lang)]);
 const tiers = [['space', s.tiers.space], ['air', s.tiers.air], ['ground', s.tiers.ground]] as const;
 const views = [
   {

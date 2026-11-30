@@ -42,8 +42,8 @@ date: 2026-10-15         # 首次公开日期
 year: 2026
 doi: 10.1109/...
 tiers: [space, air, ground]   # 论文系统模型涉及的网络层
-stratum: space           # 论文起作用的高度，决定详情页顶部的横幅：space | control | air | ground
-mechanism: infer         # 研究页体系图里的列：control | train | infer | offload
+stratum: space           # 论文起作用的高度，决定研究页下降里的一站和详情页顶部的横幅：space | control | link | air | ground
+mechanism: infer         # 研究页服务流程里的一步：sense | offload | infer | control，训练类合作写 train
 altitudes: UAV 150 m · LEO 550 km   # 只写论文自己给出的高度
 summary:                 # 列表里的一句话
   en: 一两句英文

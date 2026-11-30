@@ -4,6 +4,7 @@
 // Scans src/ for CJK characters, downloads Noto Sans SC (OFL) once into .font-cache/,
 // and writes public/fonts/NotoSansSC-{300,400,500}.woff2. Run it after adding Chinese
 // copy. A character missing from the subset still renders, in the system sans.
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import subsetFont from 'subset-font';
@@ -26,7 +27,16 @@ const walk = (dir) =>
 // English reader never downloads the whole subset. See the unicode-range in fonts.css.
 const MINI = '张凌豪理论地基';
 const chars = new Set('，。、；：！？（）《》“”‘’');
-for (const file of walk('src')) {
+// Only the files git would publish, so drafts kept out of the repo stay out of its fonts too.
+const published = () => {
+  try {
+    const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src'], { encoding: 'utf8' });
+    return out.split('\n').filter((f) => f && existsSync(f));
+  } catch {
+    return walk('src');
+  }
+};
+for (const file of published()) {
   if (!/\.(astro|ts|yaml|mdx|md)$/.test(file)) continue;
   for (const ch of readFileSync(file, 'utf8')) {
     const c = ch.codePointAt(0);

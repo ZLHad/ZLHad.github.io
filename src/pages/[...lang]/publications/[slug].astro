@@ -38,7 +38,7 @@ const Content = rendered?.Content ?? null;
 const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
 
 const look = dossier?.data.look ?? d.stratum;
-const sky = { space: '/media/sky-leo.webp', control: '/media/sky-control.webp', air: '/media/sky-air.webp', ground: '' }[look];
+const sky = { space: '/media/sky-leo.webp', control: '/media/sky-control.webp', link: '/media/sky-air.webp', air: '/media/sky-air.webp', ground: '' }[look];
 
 const others = (await allPapers()).filter((p) => p.data.dossier && p.id !== paper.id);
 const name = zh ? '张凌豪' : 'Linghao Zhang';
